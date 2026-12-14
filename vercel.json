@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/api/queries/:id",
+      "destination": "/api/queries?id=:id"
+    }
+  ]
+}

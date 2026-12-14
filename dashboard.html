@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Echosphere Digitals Client Inquiries & CRM</title>
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
+
+  <!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Dashboard Stylesheet -->
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dashboard-body">
+
+  <!-- PIN Security Lock Screen -->
+  <div class="lock-screen" id="lock-screen">
+    <div class="lock-card">
+      <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(0, 240, 255, 0.12); border: 2px solid #00f0ff; color: #00f0ff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto 16px; box-shadow: 0 0 25px rgba(0, 240, 255, 0.35);">
+        🔒
+      </div>
+      <h3 style="font-size: 1.5rem; margin-bottom: 6px;">Echosphere Admin Console</h3>
+      <p style="font-size: 0.85rem; color: #94a3b8; line-height: 1.5;">
+        Secure client inquiry & lead management portal. Enter your security PIN to review incoming queries.
+      </p>
+
+      <input type="password" id="lock-pin" class="lock-pin-input" placeholder="Enter PIN" maxlength="32" autofocus>
+
+      <div style="display: flex; gap: 10px;">
+        <button class="dash-btn dash-btn-primary" id="unlock-btn" style="flex: 1; justify-content: center;">
+          Unlock Console
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Setup Notice Banner (Shown only if Vercel Redis/Supabase DB is not connected yet) -->
+  <div id="db-setup-banner" style="display: none; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; padding: 12px 20px; border-radius: 10px; margin: 16px 24px 0; font-size: 0.88rem; line-height: 1.5;">
+    <strong>⚠ Cloud Database Not Connected Yet:</strong> Live queries from client devices require connecting <strong>Upstash Redis</strong> in Vercel → <strong>Storage → Create Database</strong> (takes 1 minute). Until connected, only leads saved on this browser are shown.
+  </div>
+
+  <!-- Dashboard Header -->
+  <header class="dash-header">
+    <a href="index.html" class="dash-brand-wrap" title="Back to Client Website">
+      <img src="assets/images/logo.png" alt="Echosphere Digital Logo" class="dash-brand-logo">
+      <div class="dash-brand-title">
+        <span>ECHOSPHERE</span>
+        <span class="sub">LEAD CONSOLE & CRM</span>
+      </div>
+    </a>
+
+    <div class="dash-actions-group">
+      <button class="dash-btn dash-btn-primary" id="open-add-lead-btn">
+        <span>+ Add Lead Manually</span>
+      </button>
+      <button class="dash-btn" id="export-csv-btn" title="Download Excel/CSV Spreadsheet">
+        <span>📥 Export CSV</span>
+      </button>
+      <button class="dash-btn" id="refresh-leads-btn" title="Fetch latest submissions">
+        <span>🔄 Refresh</span>
+      </button>
+      <a href="index.html" target="_blank" class="dash-btn" title="Open live customer facing website">
+        <span>🌐 View Live Site</span>
+      </a>
+      <button class="dash-btn" id="lock-dash-btn" title="Lock session">
+        <span>🔒 Lock</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Metrics KPI Summary Cards -->
+  <section class="dash-metrics-grid">
+    <!-- Card 1: Total -->
+    <div class="dash-metric-card">
+      <div class="metric-top-row">
+        <span class="metric-label">Total Client Inquiries</span>
+        <div class="metric-icon-bubble">📋</div>
+      </div>
+      <div class="metric-number" id="metric-total">0</div>
+      <div class="metric-trend">
+        <span>✦ Real-time synchronized across web</span>
+      </div>
+    </div>
+
+    <!-- Card 2: Action Required / New -->
+    <div class="dash-metric-card" style="border-color: rgba(0, 240, 255, 0.4);">
+      <div class="metric-top-row">
+        <span class="metric-label">Action Required (New Leads)</span>
+        <div class="metric-icon-bubble" style="background: rgba(0, 240, 255, 0.2); color: #00f0ff;">⚡</div>
+      </div>
+      <div class="metric-number" id="metric-new" style="color: #00f0ff;">0</div>
+      <div class="metric-trend" style="color: #38bdf8;">
+        <span>Needs first WhatsApp / call contact</span>
+      </div>
+    </div>
+
+    <!-- Card 3: In Discussion / Proposals -->
+    <div class="dash-metric-card">
+      <div class="metric-top-row">
+        <span class="metric-label">In Discussion / Proposals</span>
+        <div class="metric-icon-bubble" style="background: rgba(245, 158, 11, 0.15); color: #facc15;">📑</div>
+      </div>
+      <div class="metric-number" id="metric-active" style="color: #facc15;">0</div>
+      <div class="metric-trend" style="color: #fbbf24;">
+        <span>Active discovery & audit reviews</span>
+      </div>
+    </div>
+
+    <!-- Card 4: Pipeline Value (INR) -->
+    <div class="dash-metric-card">
+      <div class="metric-top-row">
+        <span class="metric-label">Tracked Pipeline Value (₹)</span>
+        <div class="metric-icon-bubble" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">₹</div>
+      </div>
+      <div class="metric-number" id="metric-pipeline" style="color: #34d399;">₹0</div>
+      <div class="metric-trend">
+        <span>Estimated monthly revenue potential</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter, Search & View Toolbar -->
+  <section class="dash-toolbar">
+    <div class="dash-search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" id="search-query" placeholder="Search by name, phone (+91), email, handle, package..." aria-label="Search inquiries">
+    </div>
+
+    <div class="dash-filter-group">
+      <select id="filter-status" aria-label="Filter by Status">
+        <option value="all">All Statuses</option>
+        <option value="New">⚡ New Leads Only</option>
+        <option value="Contacted">💬 Contacted</option>
+        <option value="Proposal Sent">📑 Proposal Sent</option>
+        <option value="Won">🏆 Won / Closed</option>
+        <option value="Archived">📁 Archived</option>
+      </select>
+
+      <select id="filter-city" aria-label="Filter by City">
+        <option value="all">All Locations</option>
+        <option value="Pune">Pune & PCMC</option>
+        <option value="Mumbai">Mumbai & Thane</option>
+        <option value="Maharashtra">Rest of Maharashtra</option>
+        <option value="Bangalore">Bangalore</option>
+        <option value="Delhi">Delhi NCR</option>
+        <option value="Pan-India">Pan-India / Other</option>
+      </select>
+
+      <div class="view-mode-toggle">
+        <button class="view-btn active" id="view-btn-table" title="Table list view">
+          <span>☰ Table</span>
+        </button>
+        <button class="view-btn" id="view-btn-kanban" title="Kanban pipeline board">
+          <span>☷ Pipeline</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- View 1: Table List View -->
+  <section class="dash-table-wrap" id="table-view-wrap">
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>Client & Inquiry ID</th>
+          <th>Contact & WhatsApp</th>
+          <th>Location</th>
+          <th>Package / Interest</th>
+          <th>Status</th>
+          <th>Est. Value</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="leads-table-body">
+        <!-- Rendered via JS -->
+      </tbody>
+    </table>
+  </section>
+
+  <!-- View 2: Kanban Pipeline View -->
+  <section class="dash-kanban-grid" id="kanban-view-wrap">
+    <!-- Col 1: New -->
+    <div class="kanban-col">
+      <div class="kanban-col-header">
+        <h4 style="color: #00f0ff;">
+          <span>⚡ New Leads</span>
+        </h4>
+        <span class="kanban-count-pill" id="count-new">0</span>
+      </div>
+      <div id="kanban-col-new"></div>
+    </div>
+
+    <!-- Col 2: Contacted -->
+    <div class="kanban-col">
+      <div class="kanban-col-header">
+        <h4 style="color: #38bdf8;">
+          <span>💬 In Discussion</span>
+        </h4>
+        <span class="kanban-count-pill" id="count-contacted">0</span>
+      </div>
+      <div id="kanban-col-contacted"></div>
+    </div>
+
+    <!-- Col 3: Proposal Sent -->
+    <div class="kanban-col">
+      <div class="kanban-col-header">
+        <h4 style="color: #facc15;">
+          <span>📑 Audit & Proposal</span>
+        </h4>
+        <span class="kanban-count-pill" id="count-proposal">0</span>
+      </div>
+      <div id="kanban-col-proposal"></div>
+    </div>
+
+    <!-- Col 4: Won -->
+    <div class="kanban-col">
+      <div class="kanban-col-header">
+        <h4 style="color: #34d399;">
+          <span>🏆 Closed Won</span>
+        </h4>
+        <span class="kanban-count-pill" id="count-won">0</span>
+      </div>
+      <div id="kanban-col-won"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       MODAL 1: LEAD INSPECTION & REVIEW DOSSIER
+       ======================================================================== -->
+  <div class="drawer-overlay" id="lead-dossier-modal">
+    <div class="drawer-content">
+      <button class="drawer-close" id="close-dossier-modal">✕</button>
+      
+      <div class="lead-profile-header">
+        <div>
+          <span style="font-size: 0.8rem; color: #00f0ff; font-weight: 700; text-transform: uppercase;" id="dossier-lead-id">ECHO-1082</span>
+          <h2 style="font-size: 1.8rem; color: #ffffff; margin-top: 2px;" id="dossier-name">Client Name</h2>
+        </div>
+        <div style="text-align: right;">
+          <span style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase;">Estimated Value</span>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 800; color: #34d399;" id="dossier-value">₹22,999</div>
+        </div>
+      </div>
+
+      <!-- Quick 1-Click Action Buttons -->
+      <div class="quick-actions-bar">
+        <a href="#" target="_blank" id="dossier-btn-whatsapp" class="dash-btn dash-btn-whatsapp" style="justify-content: center;">
+          <span>💬 Chat on WhatsApp</span>
+        </a>
+        <a href="#" id="dossier-btn-call" class="dash-btn" style="justify-content: center; background: rgba(56, 189, 248, 0.2); color: #38bdf8;">
+          <span>📞 Call Mobile</span>
+        </a>
+        <a href="#" target="_blank" id="dossier-btn-website" class="dash-btn" style="justify-content: center; background: rgba(244, 114, 182, 0.2); color: #f472b6;">
+          <span>📸 Open Profile</span>
+        </a>
+      </div>
+
+      <!-- Client Metadata Grid -->
+      <div class="info-grid-2col">
+        <div class="info-box">
+          <small>Phone / WhatsApp</small>
+          <strong id="dossier-phone">+91 94055 14851</strong>
+        </div>
+        <div class="info-box">
+          <small>Work Email</small>
+          <strong id="dossier-email">client@company.in</strong>
+        </div>
+        <div class="info-box">
+          <small>Business Handle / Website</small>
+          <strong id="dossier-website">@brand_handle</strong>
+        </div>
+        <div class="info-box">
+          <small>Location / City</small>
+          <strong id="dossier-city">Pune & PCMC</strong>
+        </div>
+      </div>
+
+      <div class="info-box" style="margin-bottom: 20px;">
+        <small>Interested Service / Package</small>
+        <strong style="color: #00f0ff; font-size: 1.05rem;" id="dossier-package">Pro Plan (₹22,999/mo)</strong>
+      </div>
+
+      <!-- Lead Status & Priority Controls -->
+      <div class="info-grid-2col" style="margin-bottom: 20px;">
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 6px;">Pipeline Status</label>
+          <select id="dossier-status-select" class="lock-pin-input" style="padding: 10px 14px; font-size: 0.95rem; margin: 0; text-align: left; letter-spacing: normal;">
+            <option value="New">⚡ New Lead (Action Required)</option>
+            <option value="Contacted">💬 Contacted / In Discussion</option>
+            <option value="Proposal Sent">📑 Free Audit / Proposal Sent</option>
+            <option value="Won">🏆 Closed Won / Client Onboarded</option>
+            <option value="Archived">📁 Archived / Low Intent</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 6px;">Lead Priority</label>
+          <select id="dossier-priority-select" class="lock-pin-input" style="padding: 10px 14px; font-size: 0.95rem; margin: 0; text-align: left; letter-spacing: normal;">
+            <option value="Low">Low Priority</option>
+            <option value="Medium">Medium Priority</option>
+            <option value="High">High Priority</option>
+            <option value="Urgent">🔥 Urgent Priority (Ready to Close)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Internal Admin Notes -->
+      <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 6px;">
+        Internal Follow-up Notes & Call Summary:
+      </label>
+      <textarea id="dossier-notes" class="admin-notes-textarea" placeholder="Add notes here (e.g., Spoke with founder, requested quotation for Reels + On-site shoot in Pune on Tuesday...)"></textarea>
+
+      <!-- Action Footer -->
+      <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 10px;">
+        <button class="dash-btn" id="delete-lead-btn" style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #ef4444;">
+          🗑 Delete Lead
+        </button>
+        <button class="dash-btn dash-btn-primary" id="save-dossier-btn" style="padding: 11px 24px;">
+          <span>Save Changes</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: MANUAL LEAD ENTRY FORM
+       ======================================================================== -->
+  <div class="drawer-overlay" id="add-lead-modal">
+    <div class="drawer-content" style="max-width: 580px;">
+      <button class="drawer-close" id="close-add-lead-modal">✕</button>
+      <h3 style="font-size: 1.6rem; margin-bottom: 6px;">Log New Client Inquiry</h3>
+      <p style="font-size: 0.88rem; color: #94a3b8; margin-bottom: 20px;">
+        Add an inquiry received via direct WhatsApp, Instagram DM, or phone call.
+      </p>
+
+      <form id="add-lead-form">
+        <div style="margin-bottom: 14px;">
+          <label style="display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px;">Client / Business Name *</label>
+          <input type="text" id="manual-name" class="lock-pin-input" style="padding: 11px 16px; font-size: 0.95rem; margin: 0; text-align: left; letter-spacing: normal;" placeholder="Rohan Shinde" required>
+        </div>
+
+        <div class="info-grid-2col" style="margin-bottom: 14px;">
+          <div>
+            <label style="display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px;">WhatsApp Phone Number *</label>
+            <input type="tel" id="manual-phone" class="lock-pin-input" style="padding: 11px 16px; font-size: 0.95rem; margin: 0; text-align: left; letter-spacing: normal;" placeholder="94055 14851" required>
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px;">Email (Optional)</label>
+            <input type="email" id="manual-email" class="lock-pin-input" style="padding: 11px 16px; font-size: 0.95rem; margin: 0; text-align: left; letter-spacing: normal;" placeholder="rohan@brand.in">
+          </div>
+        </div>
+
+        <div class="info-grid-2col" style="margin-bottom: 14px;">
+          <div>
+            <label style="display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px;">Instagram Handle or Website</label>
+            <input type="text" id="manual-website" class="lock-pin-input" style="padding: 11px 16px; font-size: 0.95rem; margin: 0; text-align: left; letter-spacing: normal;" placeholder="@brand_pune">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px;">Operating City</label>
+            <select id="manual-city" class="lock-pin-input" style="padding: 11px 16px; font-size: 0.95rem; margin: 0; text-align: left; letter-spacing: normal;">
+              <option value="Pune & PCMC">Pune & PCMC</option>
+              <option value="Mumbai & Thane">Mumbai & Thane</option>
+              <option value="Rest of Maharashtra">Rest of Maharashtra</option>
+              <option value="Bangalore">Bangalore</option>
+              <option value="Delhi NCR">Delhi NCR</option>
+              <option value="Pan-India">Pan-India / Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="info-grid-2col" style="margin-bottom: 14px;">
+          <div>
+            <label style="display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px;">Interested Package</label>
+            <select id="manual-package" class="lock-pin-input" style="padding: 11px 16px; font-size: 0.95rem; margin: 0; text-align: left; letter-spacing: normal;">
+              <option value="Standard Plan (₹8,499/mo)">Standard Plan (₹8,499/mo)</option>
+              <option value="Starter Plan (₹2,000/mo)">Starter Plan (₹2,000/mo)</option>
+              <option value="Basic Plan (₹4,499/mo)">Basic Plan (₹4,499/mo)</option>
+              <option value="Growth Plan (₹12,499/mo)">Growth Plan (₹12,499/mo)</option>
+              <option value="Pro Plan (₹22,999/mo + Video Shoot)">Pro Plan (₹22,999/mo + Video Shoot)</option>
+              <option value="Elite Plan (₹29,999+/mo)">Elite Plan (₹29,999+/mo)</option>
+              <option value="Custom UI/UX & Web/App Dev">Custom UI/UX & Web/App Dev</option>
+              <option value="Advanced SEO & GEO Retainer">Advanced SEO & GEO Retainer</option>
+            </select>
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px;">Estimated Value (₹)</label>
+            <input type="number" id="manual-value" class="lock-pin-input" style="padding: 11px 16px; font-size: 0.95rem; margin: 0; text-align: left; letter-spacing: normal;" value="8499">
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label style="display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px;">Initial Notes / Customer Request</label>
+          <textarea id="manual-notes" class="admin-notes-textarea" placeholder="Customer called regarding festive sale promotion..." style="min-height: 80px;"></textarea>
+        </div>
+
+        <button type="submit" class="dash-btn dash-btn-primary" style="width: 100%; justify-content: center; padding: 13px;">
+          <span>Save & Add to Lead Pipeline</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript Module -->
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

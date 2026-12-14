@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ECHO-1082",
+    "name": "Dr. Sameer Patil",
+    "phone": "9822014890",
+    "email": "dr.patil@smilecraftpune.in",
+    "website": "@smilecraft_dental_pune",
+    "city": "Pune & PCMC",
+    "package": "Pro Plan (₹22,999/mo + Video Shoot)",
+    "goal": "pro_video_shoot",
+    "status": "New",
+    "priority": "High",
+    "estValue": 22999,
+    "createdAt": "2026-11-06T10:15:30.000Z",
+    "notes": "Interested in on-site clinic video shoot in Kothrud, Pune. Wants to scale Invisalign and dental implant inquiries."
+  },
+  {
+    "id": "ECHO-1081",
+    "name": "Sneha Kulkarni",
+    "phone": "9823456712",
+    "email": "sneha@aquaretail.com",
+    "website": "@aquaretail_mumbai",
+    "city": "Mumbai & Thane",
+    "package": "Standard Plan (₹8,499/mo)",
+    "goal": "standard_plan",
+    "status": "Contacted",
+    "priority": "Medium",
+    "estValue": 8499,
+    "createdAt": "2026-11-05T16:40:12.000Z",
+    "notes": "Sent WhatsApp introduction. Client wants to dominate Google Business Profile and 3 Reels per month for festive retail."
+  },
+  {
+    "id": "ECHO-1080",
+    "name": "Vikramaditya Deshmukh",
+    "phone": "9422098765",
+    "email": "vikram@deshmukhrealestate.in",
+    "website": "https://deshmukhproperties.in",
+    "city": "Pune & PCMC",
+    "package": "Elite Plan (₹29,999+/mo) / Custom Dev",
+    "goal": "elite_ads",
+    "status": "Proposal Sent",
+    "priority": "Urgent",
+    "estValue": 35000,
+    "createdAt": "2026-11-05T11:22:45.000Z",
+    "notes": "Scheduled strategy zoom call for Sunday 4 PM. Wants Meta Lead Gen Ads + Drone 4K shoot of new Baner residential project."
+  },
+  {
+    "id": "ECHO-1079",
+    "name": "Ananya Joshi",
+    "phone": "9970112233",
+    "email": "ananya@cafebonappetit.com",
+    "website": "@cafebonappetit_fc",
+    "city": "Pune & PCMC",
+    "package": "Growth Plan (₹12,499/mo)",
+    "goal": "growth_plan",
+    "status": "Won",
+    "priority": "Medium",
+    "estValue": 12499,
+    "createdAt": "2026-11-04T14:05:18.000Z",
+    "notes": "Deal closed! Onboarded on Growth Plan with WhatsApp catalog ordering setup. Campaign kickoff this Friday."
+  }
+]
